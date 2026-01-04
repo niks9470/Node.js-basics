@@ -1,0 +1,57 @@
+const enquiryModel=require('../../models/enquiry.model');
+
+let enquiryInsert=(req,res)=>{
+    let{sName,sEmail,sPhone,sMessage}=req.body;
+    let enquiry=new enquiryModel({
+        name:sName,
+        email:sEmail,
+        phone:sPhone,
+        message:sMessage
+    })
+    //save enquiry to db
+    enquiry.save().then(()=>{
+res.send({status:1,message:"enquiry saved successfully"});
+    }).catch((err)=>{
+        res.send({status:0,message:"error in enquiry insert api",error:err});
+    });
+
+}
+
+
+let enquiryList=async(req,res)=>{
+let enquiryList= await enquiryModel.find();
+
+res.status(200).json({status:1,message:"Enquiry Saved Sucessfully",
+    data:enquiryList
+});
+}
+
+let enquiryDelete=async(req,res)=>{
+    let enquiryId=req.params.id;
+    let deleteEnquiry=await enquiryModel.deleteOne({_id:enquiryId})
+    res.send({status:1,
+        message:"enquiry delete api called",
+        id:enquiryId,
+        delRes:deleteEnquiry});  
+}
+
+
+let enquiryUpdate=async(req,res)=>{
+    let enquiryId=req.params.id;
+    let {sName,sEmail,sPhone,sMessage}=req.body;
+    let updateObj={
+        name:sName,
+        email:sEmail,
+        phone:sPhone,
+        message:sMessage
+
+    };
+    let updateRes=await enquiryModel.updateOne(
+        {_id:enquiryId},updateObj);
+    res.send({status:1,
+        message:"Enquiry update Sucessfuly",
+       updateObj});
+}
+
+
+module.exports={enquiryInsert,enquiryList,enquiryDelete,enquiryUpdate};
